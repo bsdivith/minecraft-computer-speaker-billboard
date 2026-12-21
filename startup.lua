@@ -9,21 +9,25 @@ end
 while true do
     local response, err = http.get(url, nil, true)
     if not response then
-        error("Failed to connect: " .. tostring(err))
-    end
+        print("Connection failed: " .. tostring(err) .. " - retrying in 5s...")
+        sleep(5)
+    else
+        local decoder = dfpwm.make_decoder()
+        while true do
+            local chunk = response.read(16 * 1024)
+            if not chunk then break end
 
-    local decoder = dfpwm.make_decoder()
-    while true do
-        local chunk = response.read(16 * 1024)
-        if not chunk then break end
-
-        local buffer = decoder(chunk)
-        for _, speaker in ipairs(speakers) do
-            while not speaker.playAudio(buffer) do
-                os.pullEvent("speaker_audio_empty")
+            local buffer = decoder(chunk)
+            local tasks = {}
+            for i, speaker in ipairs(speakers) do
+                tasks[i] = function()
+                    while not speaker.playAudio(buffer) do
+                        os.pullEvent("speaker_audio_empty")
+                    end
+                end
             end
+            parallel.waitForAll(table.unpack(tasks))
         end
+        response.close()
     end
-
-    response.close()
 end

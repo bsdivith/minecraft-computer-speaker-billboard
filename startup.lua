@@ -1,6 +1,6 @@
 local dfpwm = require("cc.audio.dfpwm")
 local speakers = { peripheral.find("speaker") }
-local url = "https://github.com/bsdivith/minecraft-computer-speaker-billboard/raw/refs/heads/main/09)%20Highway%20to%20Hell.dfpwm"
+local url = "https://github.com/bsdivith/minecraft-computer-speaker-billboard/raw/refs/heads/main/output.dfpwm"
 
 if #speakers == 0 then
     error("No speakers attached!")
